@@ -38,6 +38,7 @@
       b.setAttribute('aria-pressed', paused);
       b.setAttribute('aria-label', label);
       b.title = label;
+      document.documentElement.classList.toggle('still', paused);
     }
     b.addEventListener('click', function () { paused = !paused; paint(); syncAll(); });
     reduce.addEventListener('change', function () { paused = reduce.matches; paint(); syncAll(); });
@@ -273,11 +274,13 @@
   function initTerminal() {
     var term = $('#term');
     if (!term) return;
-    var out = $('#out'), form = $('#prompt'), input = $('#cmd'), past = [], at = 0, typing = 0;
+    var screen = $('#screen'), out = $('#out'), form = $('#prompt'), input = $('#cmd');
+    var past = [], at = 0, demo = 0, FIRST = 'neofetch';
+    out.textContent = '';
 
-    function el(tag, text, cls) {
+    function el(tag, content, cls) {
       var e = document.createElement(tag);
-      if (text) e.textContent = text;
+      if (content) e.append(content);
       if (cls) e.className = cls;
       return e;
     }
@@ -286,92 +289,126 @@
       if (/^http/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
       return a;
     }
-    function print() {
-      var d = el('div');
-      Array.prototype.forEach.call(arguments, function (x) { d.append(x); });
-      out.append(d);
+    function print(text) { out.append(el('div', text)); }
+    function table(rows, cls) {
+      var dl = el('dl', '', cls);
+      rows.forEach(function (r) { dl.append(el('dt', r[0]), el('dd', r[1])); });
+      return dl;
     }
+
     var commands = {
       ajuda: function () {
-        print('neofetch   resumo do perfil\nwhoami     quem é o Erick\nstack      tecnologias por área\nprojetos   o que já foi publicado\ncontato    e-mail e redes\nclear      limpa a tela');
+        out.append(table([
+          ['neofetch', 'resumo do perfil'], ['whoami', 'quem é o Erick'], ['stack', 'tecnologias por área'],
+          ['projetos', 'o que já foi publicado'], ['contato', 'e-mail e redes'], ['clear', 'limpa a tela']
+        ], 'exe'));
       },
       whoami: function () {
-        print('Erick Palheta, analista de TI pleno.\nServidores Linux, redes, cloud e desenvolvimento de software.');
+        print('Erick Palheta\nAnalista de TI pleno\nEngenheiro de software e arquiteto de sistemas');
       },
       neofetch: function () {
-        var box = el('div', '', 'fetch'), pre = el('pre', DEBIAN), dl = el('dl');
-        pre.setAttribute('aria-hidden', 'true');
-        [['cargo', 'Analista de TI pleno'], ['sistemas', 'Debian, Ubuntu Server'], ['virtual', 'Proxmox, Docker'], ['monitora', 'Zabbix, Grafana'], ['cloud', 'AWS'],
-          ['código', 'Java, Python'], ['backend', 'Spring Boot, APIs REST'], ['bancos', 'MySQL, PostgreSQL']].forEach(function (r) {
-          dl.append(el('dt', r[0]), el('dd', r[1]));
+        var box = el('div', '', 'fetch'), logo = el('pre', DEBIAN), side = el('div'), rule = el('div', '------------', 'rule'), pal = el('div', '', 'pal');
+        ['#2e3436', '#cc0000', '#4e9a06', '#c4a000', '#3465a4', '#75507b', '#06989a', '#d3d7cf'].forEach(function (c) {
+          pal.append(el('i')); pal.lastChild.style.background = c;
         });
-        box.append(pre, dl); out.append(box);
+        [logo, rule, pal].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
+        side.append(el('div', 'erick@debian', 'who'), rule, table([
+          ['cargo', 'Analista de TI pleno'], ['perfil', 'Engenheiro de software e arquiteto de sistemas'],
+          ['sistemas', 'Debian, Ubuntu Server'], ['virtual', 'Proxmox, Docker'], ['monitora', 'Zabbix, Grafana'], ['cloud', 'AWS'],
+          ['código', 'Java, Python'], ['backend', 'Spring Boot, APIs REST'], ['bancos', 'MySQL, PostgreSQL']
+        ]), pal);
+        box.append(logo, side); out.append(box);
       },
       stack: function () {
-        print('infra/     Linux, Debian, Ubuntu, Proxmox, Docker, Zabbix, Grafana\nredes/     redes de computadores, AWS\nsoftware/  Java, Spring Boot, Python, APIs REST, estruturas de dados e algoritmos\nbancos/    MySQL, PostgreSQL');
+        out.append(table([
+          ['infra/', 'Linux, Debian, Ubuntu, Proxmox, Docker, Zabbix, Grafana'], ['redes/', 'redes de computadores, AWS'],
+          ['software/', 'Java, Spring Boot, Python, APIs REST, estruturas de dados e algoritmos'], ['bancos/', 'MySQL, PostgreSQL']
+        ]));
       },
       projetos: function () {
-        print(link('Elite Pet Company', 'https://elitepetcompany.com.br/'), '\nE-commerce em WordPress');
-        print(link('Gerador de QR Code', 'https://github.com/ErickPalheta/qrcode-generator'), '\nJava, Spring Boot e Docker');
+        out.append(table([
+          [link('Elite Pet Company', 'https://elitepetcompany.com.br/'), 'e-commerce em WordPress'],
+          [link('Gerador de QR Code', 'https://github.com/ErickPalheta/qrcode-generator'), 'Java, Spring Boot e Docker']
+        ]));
       },
       contato: function () {
-        print(link('erick.palhetadp@gmail.com', 'mailto:erick.palhetadp@gmail.com'));
-        print(link('linkedin.com/in/dev-erickpalheta', 'https://www.linkedin.com/in/dev-erickpalheta/'));
-        print(link('github.com/ErickPalheta', 'https://github.com/ErickPalheta'));
+        out.append(table([
+          ['e-mail', link('erick.palhetadp@gmail.com', 'mailto:erick.palhetadp@gmail.com')],
+          ['linkedin', link('dev-erickpalheta', 'https://www.linkedin.com/in/dev-erickpalheta/')],
+          ['github', link('ErickPalheta', 'https://github.com/ErickPalheta')]
+        ]));
       },
       clear: function () { out.textContent = ''; }
     };
     var alias = { help: 'ajuda', ls: 'stack', 'ls stack': 'stack', fastfetch: 'neofetch', limpar: 'clear', contact: 'contato' };
+    function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-    function echo(text) {
-      var d = el('div', '', 'echo'), t = el('span', text);
-      d.append(el('span', 'erick@debian', 'ps'), ':~$ ', t);
-      out.append(d);
-      return t;
+    /* O cursor em bloco é o fundo do campo; --n é a coluna em que ele está. */
+    function caret() {
+      input.style.setProperty('--n', document.activeElement === input ? input.selectionStart : input.value.length);
+      input.classList.toggle('long', input.scrollWidth > input.clientWidth);
     }
-    function exec(raw) {
-      var c = raw.trim().toLowerCase();
-      c = Object.prototype.hasOwnProperty.call(alias, c) ? alias[c] : c;
-      if (Object.prototype.hasOwnProperty.call(commands, c)) commands[c]();
+    function setInput(v) { input.value = v; caret(); }
+
+    function run(raw) {
+      clearTimeout(demo); demo = 0;
+      setInput('');
+      var text = raw.trim(), c = text.toLowerCase();
+      if (has(alias, c)) c = alias[c];
+      var line = el('div', $('.ps', form).cloneNode(true), 'echo');
+      line.append(' ' + text);
+      out.append(line);
+
+      if (has(commands, c)) commands[c]();
       else if (/^sudo\b/.test(c)) print('visitante não está no arquivo sudoers. Este incidente será reportado.');
       else if (/^rm\b/.test(c)) print('rm: permissão negada. O Tux está de olho.');
-      else if (c) print('bash: ' + raw.trim() + ': comando não encontrado. Digite ajuda.');
-      out.scrollTop = out.scrollHeight;
+      else if (c) print('bash: ' + text + ': comando não encontrado\nDigite ajuda para ver os comandos.');
+
+      // altura inteira: uma fração de pixel sobrando prenderia a rolagem da página
+      form.style.paddingBottom = '';
+      var h = form.getBoundingClientRect().bottom - out.getBoundingClientRect().top;
+      form.style.paddingBottom = Math.ceil(h) - h + 'px';
+
+      // mostra a resposta desde a primeira linha; se couber na tela, o prompt aparece logo abaixo
+      screen.scrollTop = line.isConnected ? line.offsetTop - 16 : 0;
+      $$('[data-cmd]', term).forEach(function (b) { b.classList.toggle('on', c !== 'clear' && b.dataset.cmd === c); });
+      if (text) past.push(text);
+      at = past.length;
       if (window.gsap && !paused) gsap.fromTo('.tux-body', { y: 0 }, { y: -12, duration: .16, repeat: 1, yoyo: true, ease: 'power2.out', overwrite: true });
     }
-    function run(raw) {
-      clearTimeout(typing);
-      echo(raw); exec(raw);
-      if (raw.trim()) past.push(raw);
-      at = past.length;
-    }
 
-    form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value); input.value = ''; });
+    form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value); });
     input.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
       e.preventDefault();
       at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
-      input.value = past[at] || '';
+      setInput(past[at] || '');
     });
+    ['input', 'keydown', 'keyup', 'pointerup', 'focus', 'blur'].forEach(function (ev) {
+      input.addEventListener(ev, function () { requestAnimationFrame(caret); });
+    });
+    // quem começa a digitar durante a demonstração não disputa o campo com ela
+    input.addEventListener('focus', function () { if (demo) run(FIRST); });
     $$('[data-cmd]', term).forEach(function (b) { b.addEventListener('click', function () { run(b.dataset.cmd); }); });
-    out.addEventListener('click', function (e) {
+    screen.addEventListener('click', function (e) {
       if (mouse && !e.target.closest('a') && !String(getSelection())) input.focus({ preventScroll: true });
     });
 
-    // digita o primeiro comando quando o terminal aparece
+    // digita o primeiro comando no próprio prompt quando a janela aparece
     var io = new IntersectionObserver(function (e) {
-      if (!e[0].isIntersecting) return;
+      if (!e[e.length - 1].isIntersecting) return;
       io.disconnect();
-      if (out.childNodes.length) return;
-      if (paused) return run('neofetch');
-      var t = echo(''), word = 'neofetch', i = 0;
-      (function key() {
-        if (!t.isConnected) return;
-        t.textContent = word.slice(0, ++i);
-        typing = setTimeout(i < word.length ? key : function () { exec(word); }, i < word.length ? 75 : 260);
-      })();
-    }, { threshold: .35 });
-    io.observe(out);
+      if (!past.length) {
+        if (paused || document.activeElement === input) run(FIRST);
+        else (function key(i) {
+          setInput(FIRST.slice(0, i));
+          demo = setTimeout(function () { if (i < FIRST.length) key(i + 1); else run(FIRST); }, i < FIRST.length ? 80 : 320);
+        })(0);
+      }
+      // leitores de tela anunciam só o que a pessoa pedir
+      setTimeout(function () { out.setAttribute('aria-live', 'polite'); }, 2000);
+    }, { threshold: .5 });
+    io.observe(screen);
   }
 
   /* ---------- Tux acompanha o cursor ---------- */

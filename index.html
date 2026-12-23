@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Erick Palheta | Analista de TI</title>
-  <meta name="description" content="Erick Palheta, analista de TI pleno. Servidores Linux, redes, cloud e desenvolvimento de software com Java, Spring Boot e Python.">
+  <meta name="description" content="Erick Palheta, analista de TI pleno, engenheiro de software e arquiteto de sistemas. Servidores Linux, redes, cloud, Java, Spring Boot e Python.">
   <meta name="theme-color" content="#dce1df">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Erick Palheta | Analista de TI">
-  <meta property="og:description" content="Servidores Linux, redes, cloud e desenvolvimento de software com Java, Spring Boot e Python.">
+  <meta property="og:description" content="Analista de TI pleno, engenheiro de software e arquiteto de sistemas.">
   <meta property="og:url" content="https://code-by-erick.vercel.app/">
   <meta property="og:image" content="https://code-by-erick.vercel.app/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -39,7 +39,7 @@
     <div class="hero-text">
       <h1><span>Erick</span> <span>Palheta</span></h1>
       <p class="role">Analista de TI pleno</p>
-      <p class="lead">Cuido de servidores Linux, redes e cloud, e desenvolvo software em Java e Python.</p>
+      <p class="lead">Engenheiro de software e arquiteto de sistemas</p>
     </div>
   </section>
 
@@ -87,21 +87,35 @@
   </section>
 
   <section class="shell" id="terminal" aria-labelledby="shell-title">
-    <h2 id="shell-title">Pergunte ao terminal</h2>
+    <h2 id="shell-title">Explore pelo terminal</h2>
+    <p class="hint">Digite um comando ou escolha um atalho.</p>
     <div class="shell-grid">
-      <div class="term" id="term">
-        <div class="out" id="out" role="log" aria-live="polite" tabindex="0" aria-label="Saída do terminal"></div>
-        <form id="prompt" autocomplete="off">
-          <label for="cmd"><span class="ps">erick@debian</span>:~$</label>
-          <input id="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="digite ajuda">
-        </form>
-        <p class="try">Experimente
+      <div class="win" id="term">
+        <div class="bar" aria-hidden="true">
+          <span class="wbtn flat"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span>
+          <span class="title"><img src="assets/logos/debian-claro.svg" alt="">erick@debian: ~</span>
+          <span class="wbtns">
+            <span class="wbtn"><svg viewBox="0 0 16 16"><path d="M3.500 11.500h9"/></svg></span>
+            <span class="wbtn"><svg viewBox="0 0 16 16"><rect x="3.500" y="3.500" width="9" height="9" rx="1.500"/></svg></span>
+            <span class="wbtn close"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></span>
+          </span>
+        </div>
+        <div class="screen" id="screen">
+          <div class="out" id="out" role="log" aria-live="off" aria-label="Saída do terminal"><noscript>Ative o JavaScript para usar o terminal.</noscript></div>
+          <form id="prompt" autocomplete="off">
+            <label for="cmd"><span class="ps"><b>erick@debian</b>:<i>~</i>$</span></label>
+            <input id="cmd" type="text" aria-label="Comando do terminal" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          </form>
+        </div>
+        <div class="keys" role="group" aria-label="Atalhos do terminal">
+          <button type="button" data-cmd="ajuda">ajuda</button>
           <button type="button" data-cmd="neofetch">neofetch</button>
           <button type="button" data-cmd="whoami">whoami</button>
           <button type="button" data-cmd="stack">stack</button>
           <button type="button" data-cmd="projetos">projetos</button>
           <button type="button" data-cmd="contato">contato</button>
-        </p>
+          <button type="button" data-cmd="clear">clear</button>
+        </div>
       </div>
       <svg class="tux" id="tux" viewBox="0 0 200 240" role="img" aria-label="Tux, o pinguim do Linux">
         <ellipse cx="100" cy="229" rx="72" ry="7" fill="#172126" opacity=".12"/>

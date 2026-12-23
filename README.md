@@ -10,4 +10,6 @@ Portfólio de Erick Palheta, analista de TI. Site estático, sem etapa de build:
 
 Para incluir uma tecnologia no mapa, copie um `<li>` da seção `#stack`. `data-to` indica o grupo; `data-d` e `data-m` são a posição (x,y em %) no computador e no celular.
 
+Para incluir um comando no terminal, adicione uma função em `commands` no `index.js` e, se quiser um atalho, um `<button data-cmd>` no `index.html`.
+
 Animação com [GSAP](https://gsap.com/standard-license). Fontes Familjen Grotesk e JetBrains Mono (OFL). Logos pertencem às respectivas marcas.
